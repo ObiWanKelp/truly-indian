@@ -1,0 +1,70 @@
+// app/api/places/route.js
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+
+/* GET /api/places -> all approved places (public) */
+export async function GET() {
+  await connectDB();
+  const places = await Place.find({ status: "approved" }).select(
+    "name slug image description",
+  );
+  return Response.json(places);
+}
+
+/* POST /api/places -> submit a new subplace for approval (must be logged in) */
+export async function POST(req) {
+  await connectDB();
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return Response.json({ message: "Login required" }, { status: 401 });
+  }
+
+  const { stateSlug, name, image, description } = await req.json();
+  if (!stateSlug || !name) {
+    return Response.json(
+      { message: "Missing required fields" },
+      { status: 400 },
+    );
+  }
+
+  const trimmedName = name.trim();
+  const trimmedDescription = description?.trim();
+
+  if (trimmedName.length < 2 || trimmedName.length > 100) {
+    return Response.json(
+      { message: "Name must be 2–100 characters." },
+      { status: 400 },
+    );
+  }
+
+  if (trimmedDescription && trimmedDescription.length > 1000) {
+    return Response.json(
+      { message: "Description must be under 1000 characters." },
+      { status: 400 },
+    );
+  }
+
+  const updated = await Place.findOneAndUpdate(
+    { slug: stateSlug, status: "approved" },
+    {
+      $push: {
+        subplaces: {
+          name: trimmedName,
+          image,
+          description: trimmedDescription,
+          createdBy: user.id,
+          status: "pending",
+        },
+      },
+    },
+    { new: true },
+  );
+
+  if (!updated) {
+    return Response.json({ message: "State not found" }, { status: 404 });
+  }
+
+  return Response.json({ message: "Destination submitted for approval ⏳" });
+}

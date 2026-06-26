@@ -1,0 +1,288 @@
+.wrapper {
+  margin-top: 2.5rem;
+  border-top: 2px solid var(--sand);
+  padding-top: 2rem;
+}
+
+/* ── Trigger row ── */
+.triggerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0;
+}
+
+.triggerLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.triggerLabel h3 {
+  font-size: 1.1rem;
+  color: var(--indigo);
+  margin: 0;
+}
+
+.triggerLabel p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.triggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--terracotta);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.triggerBtn:hover {
+  background: var(--terracotta-lt);
+  box-shadow: 0 4px 14px rgba(193, 68, 14, 0.3);
+}
+
+.triggerBtn.open {
+  background: var(--indigo);
+}
+
+.triggerBtn.open:hover {
+  background: var(--indigo-lt);
+  box-shadow: none;
+}
+
+/* ── Login nudge ── */
+.loginNudge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f5f7ff;
+  border: 1.5px dashed var(--sand-dark);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.loginNudge a {
+  color: var(--terracotta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.loginNudge a:hover {
+  color: var(--terracotta-lt);
+}
+
+/* ── Inline form panel ── */
+.formPanel {
+  margin-top: 1.5rem;
+  background: var(--white);
+  border: 1.5px solid var(--sand);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  /* slide-in */
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.formHeader {
+  background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-lt) 100%);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.formHeader span {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.statePill {
+  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.formBody {
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.submitRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.submitBtn {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.6rem 1.4rem;
+  background: var(--terracotta);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--terracotta-lt);
+}
+
+.submitBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cancelBtn {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.4rem 0.25rem;
+  text-decoration: underline;
+}
+
+.cancelBtn:hover {
+  color: var(--text);
+}
+
+.pendingNote {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+  flex-basis: 100%;
+  margin-top: 0.1rem;
+}
+.uploadArea {
+  margin-top: 0.5rem;
+  border: 2px dashed var(--sand);
+  border-radius: 16px;
+  background: #faf8f4;
+  min-height: 240px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: 0.25s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.uploadArea:hover {
+  border-color: var(--terracotta);
+  background: #fffdf9;
+}
+
+.uploadIcon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.uploadArea h4 {
+  margin: 0;
+  color: var(--indigo);
+  font-size: 1.15rem;
+}
+
+.uploadArea p {
+  margin: 0.5rem 0;
+  color: var(--text-muted);
+}
+
+.uploadArea span {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.preview {
+  width: 100%;
+  max-width: 420px;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.uploadSuccess {
+  margin-top: 1rem;
+  color: #1f7a1f;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.previewWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.changeBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--indigo);
+
+  border: none;
+  border-radius: 999px;
+
+  padding: 0.45rem 0.8rem;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  transition: 0.2s;
+}
+
+.changeBtn:hover {
+  background: var(--terracotta);
+  color: white;
+}

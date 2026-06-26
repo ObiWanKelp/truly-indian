@@ -1,0 +1,56 @@
+// app/api/places/[slug]/subplaces/[subId]/rate/route.js
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+import mongoose from "mongoose";
+
+export async function POST(req, { params }) {
+  await connectDB();
+
+  const user = await getCurrentUser();
+  if (!user) {
+    return Response.json(
+      { message: "Login required to rate" },
+      { status: 401 },
+    );
+  }
+
+  const { stars } = await req.json();
+  const numStars = Number(stars);
+  if (!numStars || numStars < 1 || numStars > 5) {
+    return Response.json({ message: "Stars must be 1-5" }, { status: 400 });
+  }
+
+  const { slug, subId } = await params;
+  if (!mongoose.Types.ObjectId.isValid(subId)) {
+    return Response.json({ message: "Invalid subplace ID" }, { status: 400 });
+  }
+
+  const place = await Place.findOne({ slug });
+  if (!place) {
+    return Response.json({ message: "Place not found" }, { status: 404 });
+  }
+
+  const sub = place.subplaces.id(subId);
+
+  if (!sub || sub.status !== "approved") {
+    return Response.json({ message: "Subplace not found" }, { status: 404 });
+  }
+
+  const existing = sub.ratings.find((r) => String(r.user) === String(user.id));
+  if (existing) {
+    existing.stars = numStars;
+  } else {
+    sub.ratings.push({ user: user.id, stars: numStars });
+  }
+
+  place.recomputeSubplaceRating(sub);
+
+  await place.save();
+
+  return Response.json({
+    message: "Rating saved ⭐",
+    avgRating: sub.avgRating,
+    totalRatings: sub.totalRatings,
+  });
+}

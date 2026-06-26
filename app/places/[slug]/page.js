@@ -1,0 +1,128 @@
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+import RatingWidget from "@/components/RatingWidget";
+import AddRecommendationForm from "@/components/AddRecommendationForm";
+import styles from "./page.module.css";
+
+export const revalidate = 30;
+
+export async function generateMetadata({ params }) {
+  await connectDB();
+  const { slug } = await params;
+  const place = await Place.findOne({ slug }).lean();
+  if (!place) return { title: "Place not found" };
+  return {
+    title: `${place.name} — Truly Indian`,
+    description: place.description || `Explore ${place.name} on Truly Indian.`,
+  };
+}
+
+export default async function PlacePage({ params }) {
+  await connectDB();
+  const { slug } = await params;
+  const raw = await Place.findOne({ slug }).lean();
+  if (!raw || raw.status !== "approved") notFound();
+
+  const user = await getCurrentUser();
+  const isLoggedIn = !!user;
+
+  // Serialize
+  const place = {
+    ...raw,
+    _id: raw._id.toString(),
+    subplaces: (raw.subplaces || [])
+      .filter((s) => s.status === "approved")
+      .map((s) => ({
+        ...s,
+        _id: s._id.toString(),
+        ratings: undefined,
+      })),
+  };
+
+  return (
+    <>
+      {/* ── Hero ── */}
+      <section className={styles.hero}>
+        {place.image ? (
+          <Image
+            src={place.image}
+            alt={place.name}
+            fill
+            priority
+            sizes="100vw"
+            className={styles.heroImage}
+          />
+        ) : (
+          <div className={styles.heroPlaceholder}>🇮🇳</div>
+        )}
+        <div className={styles.heroOverlay} />
+        <div className={styles.heroContent}>
+          <h1 className={styles.placeName}>{place.name}</h1>
+          {place.description && (
+            <p className={styles.placeDesc}>{place.description}</p>
+          )}
+        </div>
+      </section>
+
+      {/* ── Sub-places ── */}
+      <section className={styles.subplacesSection}>
+        <div className="container">
+          <h2 className={styles.sectionTitle}>Places within {place.name}</h2>
+
+          {place.subplaces.length === 0 ? (
+            <div className="empty-state">
+              <p>
+                No approved destinations yet — be the first to recommend one
+                below.
+              </p>
+            </div>
+          ) : (
+            <div className="grid-cards">
+              {place.subplaces.map((sub) => (
+                <article key={sub._id} className={styles.subCard}>
+                  <div className={styles.subImageWrap}>
+                    {sub.image ? (
+                      <Image
+                        src={sub.image}
+                        alt={sub.name}
+                        fill
+                        className={styles.subImage}
+                      />
+                    ) : (
+                      <div className={styles.subPlaceholder}>📍</div>
+                    )}
+                  </div>
+
+                  <div className={styles.subBody}>
+                    <h3 className={styles.subName}>{sub.name}</h3>
+                    {sub.description && (
+                      <p className={styles.subDesc}>{sub.description}</p>
+                    )}
+                    <hr className={styles.divider} />
+                    <RatingWidget
+                      slug={place.slug}
+                      subId={sub._id}
+                      initialAvg={sub.avgRating}
+                      initialTotal={sub.totalRatings}
+                      isLoggedIn={isLoggedIn}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {/* ── Inline recommendation form ── */}
+          <AddRecommendationForm
+            slug={place.slug}
+            placeName={place.name}
+            isLoggedIn={isLoggedIn}
+          />
+        </div>
+      </section>
+    </>
+  );
+}

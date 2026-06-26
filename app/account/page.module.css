@@ -1,0 +1,97 @@
+.page {
+  padding: 4rem 1.25rem;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 2rem;
+}
+
+.header h1 { margin-bottom: 0.25rem; }
+.header p   { color: var(--text-muted); font-size: 0.9rem; }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 2rem 1.75rem;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo) 0%, var(--indigo-lt) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--sand);
+  gap: 1rem;
+}
+
+.row:last-child { border-bottom: none; }
+
+.rowLabel {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.rowValue {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: right;
+}
+
+.roleBadge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.roleBadgeAdmin {
+  background: #FFF3E0;
+  color: var(--terracotta);
+  border: 1px solid #FFCC80;
+}
+
+.roleBadgeUser {
+  background: #E8EAF6;
+  color: var(--indigo);
+  border: 1px solid #C5CAE9;
+}
+
+.actions {
+  margin-top: 1.75rem;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
