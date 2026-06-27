@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
 import { getCurrentUser } from "@/lib/getCurrentUser";
@@ -60,6 +61,9 @@ export default async function PlacePage({ params }) {
         )}
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
+          <Link href="/" className={styles.breadcrumb}>
+            ← Back to Home
+          </Link>
           <h1 className={styles.placeName}>{place.name}</h1>
           {place.description && (
             <p className={styles.placeDesc}>{place.description}</p>
@@ -82,35 +86,41 @@ export default async function PlacePage({ params }) {
           ) : (
             <div className="grid-cards">
               {place.subplaces.map((sub) => (
-                <article key={sub._id} className={styles.subCard}>
-                  <div className={styles.subImageWrap}>
-                    {sub.image ? (
-                      <Image
-                        src={sub.image}
-                        alt={sub.name}
-                        fill
-                        className={styles.subImage}
-                      />
-                    ) : (
-                      <div className={styles.subPlaceholder}>📍</div>
-                    )}
-                  </div>
+                <Link
+                  key={sub._id}
+                  href={`/places/${place.slug}/${sub._id}`}
+                  className={styles.subCardLink}
+                >
+                  <article className={styles.subCard}>
+                    <div className={styles.subImageWrap}>
+                      {sub.image ? (
+                        <Image
+                          src={sub.image}
+                          alt={sub.name}
+                          fill
+                          className={styles.subImage}
+                        />
+                      ) : (
+                        <div className={styles.subPlaceholder}>📍</div>
+                      )}
+                    </div>
 
-                  <div className={styles.subBody}>
-                    <h3 className={styles.subName}>{sub.name}</h3>
-                    {sub.description && (
-                      <p className={styles.subDesc}>{sub.description}</p>
-                    )}
-                    <hr className={styles.divider} />
-                    <RatingWidget
-                      slug={place.slug}
-                      subId={sub._id}
-                      initialAvg={sub.avgRating}
-                      initialTotal={sub.totalRatings}
-                      isLoggedIn={isLoggedIn}
-                    />
-                  </div>
-                </article>
+                    <div className={styles.subBody}>
+                      <h3 className={styles.subName}>{sub.name}</h3>
+                      {sub.description && (
+                        <p className={styles.subDesc}>{sub.description}</p>
+                      )}
+                      <hr className={styles.divider} />
+                      <RatingWidget
+                        slug={place.slug}
+                        subId={sub._id}
+                        initialAvg={sub.avgRating}
+                        initialTotal={sub.totalRatings}
+                        isLoggedIn={isLoggedIn}
+                      />
+                    </div>
+                  </article>
+                </Link>
               ))}
             </div>
           )}

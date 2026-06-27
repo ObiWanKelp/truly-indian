@@ -4,8 +4,6 @@ import { jwtVerify } from "jose";
 const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 export async function middleware(req) {
-  console.log("MIDDLEWARE:", req.nextUrl.pathname);
-
   const token = req.cookies.get("ti_session")?.value;
   const { pathname } = req.nextUrl;
 

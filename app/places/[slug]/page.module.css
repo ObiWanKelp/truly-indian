@@ -141,3 +141,35 @@
   border-top: 1px solid var(--sand);
   margin: 0.75rem 0 0;
 }
+
+/* Add to app/places/[slug]/page.module.css */
+.subCardLink {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  border-radius: var(--radius-md);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.subCardLink:hover {
+  transform: translateY(-3px);
+}
+
+.subCardLink:hover .subCard {
+  box-shadow: var(--shadow-hover);
+}
+
+.breadcrumb {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.breadcrumb:hover {
+  color: var(--white);
+}

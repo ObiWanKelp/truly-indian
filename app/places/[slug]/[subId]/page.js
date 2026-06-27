@@ -1,0 +1,196 @@
+// app/places/[slug]/[subId]/page.js
+import "@/models/User";
+import { notFound } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+import RatingWidget from "@/components/RatingWidget";
+import SubplaceActions from "@/components/SubplaceActions";
+import CommentsSection from "@/components/CommentsSection";
+import ImageGallery from "@/components/ImageGallery";
+import styles from "./page.module.css";
+
+export const revalidate = 0;
+
+export async function generateMetadata({ params }) {
+  await connectDB();
+  const { slug, subId } = await params;
+  const place = await Place.findOne({ slug, status: "approved" }).lean();
+  if (!place) return { title: "Not found" };
+  const sub = (place.subplaces || []).find(
+    (s) => s._id.toString() === subId && s.status === "approved",
+  );
+  if (!sub) return { title: "Not found" };
+  return {
+    title: `${sub.name} — ${place.name} — Truly Indian`,
+    description: sub.description || `Explore ${sub.name} in ${place.name}.`,
+  };
+}
+
+export default async function SubplacePage({ params }) {
+  await connectDB();
+  const { slug, subId } = await params;
+
+  const place = await Place.findOne({ slug, status: "approved" })
+    .populate("subplaces.comments.user", "name")
+    .lean();
+
+  if (!place) notFound();
+
+  const raw = (place.subplaces || []).find(
+    (s) => s._id.toString() === subId && s.status === "approved",
+  );
+  if (!raw) notFound();
+
+  const user = await getCurrentUser();
+  const isLoggedIn = !!user;
+
+  const hasVisited = isLoggedIn
+    ? raw.visits?.some((v) => String(v.user) === String(user.id))
+    : false;
+  const hasFavourited = isLoggedIn
+    ? raw.favourites?.some((f) => String(f.user) === String(user.id))
+    : false;
+
+  const sub = {
+    _id: raw._id.toString(),
+    name: raw.name,
+    image: raw.image || null,
+    description: raw.description || null,
+    avgRating: raw.avgRating || 0,
+    totalRatings: raw.totalRatings || 0,
+    totalVisits: raw.visits?.length || 0,
+    totalFavourites: raw.favourites?.length || 0,
+    comments: (raw.comments || [])
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((c) => ({
+        _id: c._id.toString(),
+        text: c.text,
+        createdAt: c.createdAt,
+        user: {
+          _id: c.user?._id?.toString() || c.user?.toString(),
+          name: c.user?.name || "User",
+        },
+      })),
+  };
+
+  // Prepare images array — structured for future multi-photo support
+  // Shape: { url: string, uploadedBy?: string, createdAt?: string }
+  const images = sub.image
+    ? [{ url: sub.image, uploadedBy: null, createdAt: null }]
+    : [];
+
+  return (
+    <div className={styles.page}>
+      {/* ── Compact Hero ── */}
+      <section className={styles.hero}>
+        <div className={styles.heroInner}>
+          <Link href={`/places/${slug}`} className={styles.backLink}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 12H5M12 5l-7 7 7 7" />
+            </svg>
+            Back to {place.name}
+          </Link>
+          <h1 className={styles.heroTitle}>{sub.name}</h1>
+          {sub.description && (
+            <p className={styles.heroDesc}>{sub.description}</p>
+          )}
+        </div>
+      </section>
+
+      {/* ── Main content ── */}
+      <div className={styles.main}>
+        <div className={styles.container}>
+          {/* ── Gallery ── */}
+          <section className={styles.gallerySection}>
+            <ImageGallery images={images} name={sub.name} />
+          </section>
+
+          {/* ── Stats strip ── */}
+          <div className={styles.statsStrip}>
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>⭐</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>
+                  {sub.avgRating > 0 ? sub.avgRating.toFixed(1) : "—"}
+                </span>
+                <span className={styles.statSub}>
+                  {sub.totalRatings} rating{sub.totalRatings !== 1 ? "s" : ""}
+                </span>
+              </div>
+            </div>
+            <div className={styles.statDivider} />
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>❤️</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>{sub.totalFavourites}</span>
+                <span className={styles.statSub}>saved</span>
+              </div>
+            </div>
+            <div className={styles.statDivider} />
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>✈️</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>{sub.totalVisits}</span>
+                <span className={styles.statSub}>visited</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Action card ── */}
+          <div className={styles.actionCard}>
+            <div className={styles.actionCardInner}>
+              <div className={styles.ratingBlock}>
+                <p className={styles.blockLabel}>Rate this place</p>
+                <RatingWidget
+                  slug={slug}
+                  subId={sub._id}
+                  initialAvg={sub.avgRating}
+                  initialTotal={sub.totalRatings}
+                  isLoggedIn={isLoggedIn}
+                />
+              </div>
+              <div className={styles.actionDivider} />
+              <div className={styles.actionsBlock}>
+                <p className={styles.blockLabel}>Your lists</p>
+                <SubplaceActions
+                  slug={slug}
+                  subId={sub._id}
+                  initialVisited={hasVisited}
+                  initialFavourited={hasFavourited}
+                  initialVisits={sub.totalVisits}
+                  initialFavourites={sub.totalFavourites}
+                  isLoggedIn={isLoggedIn}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* ── Comments ── */}
+          <div className={styles.commentsSection}>
+            <CommentsSection
+              slug={slug}
+              subId={sub._id}
+              initialComments={sub.comments}
+              isLoggedIn={isLoggedIn}
+              currentUserId={user?.id || null}
+              currentUserName={user?.name || null}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,198 @@
+/* components/ImageGallery.module.css */
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* ── Carousel ── */
+.carousel {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #1b3a6b;
+  box-shadow: 0 4px 24px rgba(27, 58, 107, 0.15);
+}
+
+.imageWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+  transition: opacity 0.3s ease;
+}
+
+/* ── Empty state ── */
+.emptySlide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #1b3a6b, #234a8a);
+}
+
+.emptyIcon {
+  font-size: 3.5rem;
+  opacity: 0.4;
+}
+
+.emptyText {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 500;
+}
+
+/* ── Arrows ── */
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1b3a6b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+
+.arrow:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.arrowPrev {
+  left: 14px;
+}
+
+.arrowNext {
+  right: 14px;
+}
+
+/* ── Dot indicators ── */
+.dots {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.dotActive {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+/* ── Count badge ── */
+.countBadge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+/* ── Add photos button ── */
+.addPhotosBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.9rem 1.25rem;
+  border: 1.5px dashed #c8c2b6;
+  border-radius: 14px;
+  background: #fdfcfa;
+  cursor: not-allowed;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.addPhotosBtn:not(:disabled) {
+  cursor: pointer;
+}
+
+.addPhotosBtn:not(:disabled):hover {
+  border-color: #1b3a6b;
+  background: #f4f2fe;
+}
+
+.addIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eeeae3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1b3a6b;
+  flex-shrink: 0;
+}
+
+.addText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+}
+
+.addTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1b3a6b;
+}
+
+.addSub {
+  font-size: 0.78rem;
+  color: #999;
+}
+
+.addBadge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #eeeae3;
+  color: #888;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}

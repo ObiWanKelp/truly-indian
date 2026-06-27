@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/db";
 import Place from "@/models/Place";
 import { getCurrentUser } from "@/lib/getCurrentUser";
 import ApproveButton from "./ApproveButton";
+import RejectButton from "./RejectButton";
 import styles from "./page.module.css";
 
 export const metadata = { title: "Admin Panel — Truly Indian" };
@@ -74,19 +75,7 @@ export default async function AdminPage() {
 
               <div className={styles.actions}>
                 <ApproveButton placeId={place.placeId} subplaceId={place._id} />
-
-                {/*
-                  TODO: Reject button
-                  The backend route POST /api/admin/places/[id]/reject does NOT exist.
-                  To implement rejection, ask the backend developer to add:
-                    POST /api/admin/places/[id]/reject
-                  which sets place.status = "rejected" and saves.
-                  Once that route exists, add a RejectButton component here
-                  similar to ApproveButton, calling that endpoint.
-                */}
-                <span className={styles.rejectNote}>
-                  Reject — not yet available
-                </span>
+                <RejectButton placeId={place.placeId} subplaceId={place._id} />
               </div>
             </article>
           ))}

@@ -1,0 +1,114 @@
+/* components/SubplaceActions.module.css */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 1.6rem; /* align roughly with rating widget */
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+  border: 1.5px solid transparent;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Visited — inactive */
+.visitedInactive {
+  background: var(--white);
+  border-color: var(--sand);
+  color: var(--text-muted);
+}
+.visitedInactive:not(:disabled):hover {
+  border-color: var(--indigo);
+  color: var(--indigo);
+  background: #f5f7ff;
+}
+
+/* Visited — active */
+.visitedActive {
+  background: #e8f5e9;
+  border-color: #66bb6a;
+  color: #2e7d32;
+}
+.visitedActive:not(:disabled):hover {
+  background: #c8e6c9;
+}
+
+/* Favourite — inactive */
+.favInactive {
+  background: var(--white);
+  border-color: var(--sand);
+  color: var(--text-muted);
+}
+.favInactive:not(:disabled):hover {
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+  background: #fff5f2;
+}
+
+/* Favourite — active */
+.favActive {
+  background: #fce4ec;
+  border-color: #ef5350;
+  color: #c62828;
+}
+.favActive:not(:disabled):hover {
+  background: #ffcdd2;
+}
+
+.btnIcon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.btnLabel {
+  line-height: 1;
+}
+
+.btnCount {
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 99px;
+  padding: 0.1rem 0.45rem;
+  line-height: 1.4;
+}
+
+.loginHint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.loginHint a {
+  color: var(--terracotta);
+  font-weight: 600;
+  text-decoration: none;
+}
+.loginHint a:hover {
+  color: var(--terracotta-lt);
+}

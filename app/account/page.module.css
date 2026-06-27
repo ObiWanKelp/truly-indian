@@ -1,15 +1,25 @@
 .page {
-  padding: 4rem 1.25rem;
-  max-width: 520px;
+  padding: 3rem 1.25rem 5rem;
+  max-width: 960px;
   margin: 0 auto;
 }
 
 .header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
   margin-bottom: 2rem;
 }
 
-.header h1 { margin-bottom: 0.25rem; }
-.header p   { color: var(--text-muted); font-size: 0.9rem; }
+.header h1 {
+  margin-bottom: 0.25rem;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
 
 .card {
   background: var(--white);
@@ -35,38 +45,6 @@
   flex-shrink: 0;
 }
 
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--sand);
-  gap: 1rem;
-}
-
-.row:last-child { border-bottom: none; }
-
-.rowLabel {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-}
-
-.rowValue {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--text);
-  text-align: right;
-}
-
 .roleBadge {
   display: inline-block;
   padding: 0.2rem 0.65rem;
@@ -78,15 +56,163 @@
 }
 
 .roleBadgeAdmin {
-  background: #FFF3E0;
+  background: #fff3e0;
   color: var(--terracotta);
-  border: 1px solid #FFCC80;
+  border: 1px solid #ffcc80;
 }
 
 .roleBadgeUser {
-  background: #E8EAF6;
+  background: #e8eaf6;
   color: var(--indigo);
-  border: 1px solid #C5CAE9;
+  border: 1px solid #c5cae9;
+}
+
+.activitySection {
+  margin: 2.5rem 0;
+}
+
+.activitySection h2,
+.placeholderSection h2 {
+  margin-bottom: 1rem;
+}
+
+.activityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1rem;
+}
+
+.activityCard {
+  background: #fafafa;
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.activityCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+}
+
+.activityCard span {
+  font-size: 1.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.activityCard strong {
+  font-size: 1.6rem;
+  color: var(--indigo);
+  font-family: var(--font-display);
+}
+
+.activityCard small {
+  margin-top: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.placeholderSection {
+  margin-top: 2rem;
+  background: #fafafa;
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.placeholderSection p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.listItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--white);
+  border: 1px solid var(--sand);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.listItem:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.listItem h3 {
+  margin: 0;
+  color: var(--indigo);
+  font-size: 1rem;
+}
+
+.listItem p {
+  margin: 0.3rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.listItem p:last-child {
+  margin-top: 0.55rem;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.statusBadge {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.approved {
+  background: #dff7e3;
+  color: #137333;
+}
+
+.pending {
+  background: #fff4d6;
+  color: #9a6700;
+}
+
+.rejected {
+  background: #fde2e1;
+  color: #b42318;
+}
+
+@media (max-width: 640px) {
+  .listItem {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .statusBadge {
+    align-self: flex-start;
+  }
 }
 
 .actions {
@@ -94,4 +220,5 @@
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+  justify-content: center;
 }
