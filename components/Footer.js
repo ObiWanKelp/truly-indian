@@ -16,8 +16,6 @@ export default function Footer() {
 
         <nav className={styles.links}>
           <Link href="/">Explore</Link>
-          <Link href="/login">Login</Link>
-          <Link href="/register">Register</Link>
         </nav>
       </div>
 
