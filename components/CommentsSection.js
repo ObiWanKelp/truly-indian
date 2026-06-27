@@ -1,17 +1,21 @@
 "use client";
-// components/CommentsSection.js
+
 import { useState } from "react";
 import styles from "./CommentsSection.module.css";
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
+
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
+
   const hrs = Math.floor(mins / 60);
   if (hrs < 24) return `${hrs}h ago`;
+
   const days = Math.floor(hrs / 24);
   if (days < 30) return `${days}d ago`;
+
   return new Date(dateStr).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",
@@ -21,6 +25,7 @@ function timeAgo(dateStr) {
 
 function Avatar({ name, size = "md" }) {
   const letter = name?.[0]?.toUpperCase() || "U";
+
   return (
     <div className={`${styles.avatar} ${styles[`avatar_${size}`]}`}>
       {letter}
@@ -31,6 +36,7 @@ function Avatar({ name, size = "md" }) {
 export default function CommentsSection({
   slug,
   subId,
+  attractionId,
   initialComments,
   isLoggedIn,
   currentUserId,
@@ -44,23 +50,32 @@ export default function CommentsSection({
 
   const remaining = 500 - text.length;
 
+  const endpoint = attractionId
+    ? `/api/places/${slug}/subplaces/${subId}/attractions/${attractionId}/comment`
+    : `/api/places/${slug}/subplaces/${subId}/comment`;
+
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!text.trim() || submitting) return;
+
+    const trimmed = text.trim();
+
+    if (!trimmed || submitting) return;
+
     setSubmitting(true);
     setError("");
 
     try {
-      const res = await fetch(
-        `/api/places/${slug}/subplaces/${subId}/comment`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          text: trimmed,
+        }),
+      });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         setError(data.message || "Failed to post comment.");
@@ -77,23 +92,25 @@ export default function CommentsSection({
 
   async function handleDelete(commentId) {
     if (deletingId) return;
+
     setDeletingId(commentId);
 
     try {
-      const res = await fetch(
-        `/api/places/${slug}/subplaces/${subId}/comment`,
-        {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ commentId }),
+      const res = await fetch(endpoint, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({ commentId }),
+      });
 
       if (res.ok) {
-        setComments((prev) => prev.filter((c) => c._id !== commentId));
+        setComments((prev) =>
+          prev.filter((comment) => comment._id !== commentId),
+        );
       }
     } catch {
-      // silently ignore
+      // Ignore network errors for delete
     } finally {
       setDeletingId(null);
     }
@@ -101,35 +118,43 @@ export default function CommentsSection({
 
   return (
     <section className={styles.section}>
-      {/* Header */}
       <div className={styles.header}>
         <h2 className={styles.heading}>Discussion</h2>
+
         {comments.length > 0 && (
           <span className={styles.count}>{comments.length}</span>
         )}
       </div>
 
-      {/* Comment form */}
       {isLoggedIn ? (
         <form onSubmit={handleSubmit} className={styles.form}>
           <Avatar name={currentUserName} size="lg" />
+
           <div className={styles.inputCol}>
             <textarea
               className={styles.textarea}
               placeholder="Share your experience of this place…"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (error) setError("");
+              }}
               rows={3}
               maxLength={500}
               disabled={submitting}
             />
+
             <div className={styles.formFooter}>
               {error && <span className={styles.formError}>{error}</span>}
+
               <span
-                className={`${styles.charCount} ${remaining < 50 ? styles.charWarn : ""}`}
+                className={`${styles.charCount} ${
+                  remaining < 50 ? styles.charWarn : ""
+                }`}
               >
                 {remaining} left
               </span>
+
               <button
                 type="submit"
                 className={styles.submitBtn}
@@ -143,6 +168,7 @@ export default function CommentsSection({
       ) : (
         <div className={styles.loginPrompt}>
           <span className={styles.loginIcon}>💬</span>
+
           <span>
             <a href="/login" className={styles.loginLink}>
               Log in
@@ -152,38 +178,42 @@ export default function CommentsSection({
         </div>
       )}
 
-      {/* Divider */}
       {comments.length > 0 && <div className={styles.divider} />}
 
-      {/* Comment list */}
       {comments.length === 0 ? (
         <p className={styles.empty}>
           No reviews yet — be the first to share your experience.
         </p>
       ) : (
         <ul className={styles.list}>
-          {comments.map((c, i) => (
-            <li key={c._id} className={styles.comment}>
-              <Avatar name={c.user.name} size="md" />
+          {comments.map((comment) => (
+            <li key={comment._id} className={styles.comment}>
+              <Avatar name={comment.user.name} />
+
               <div className={styles.commentBody}>
                 <div className={styles.commentMeta}>
-                  <span className={styles.commentAuthor}>{c.user.name}</span>
-                  <span className={styles.commentTime}>
-                    {timeAgo(c.createdAt)}
+                  <span className={styles.commentAuthor}>
+                    {comment.user.name}
                   </span>
+
+                  <span className={styles.commentTime}>
+                    {timeAgo(comment.createdAt)}
+                  </span>
+
                   {currentUserId &&
-                    String(c.user._id) === String(currentUserId) && (
+                    String(comment.user._id) === String(currentUserId) && (
                       <button
+                        type="button"
                         className={styles.deleteBtn}
-                        onClick={() => handleDelete(c._id)}
-                        disabled={deletingId === c._id}
-                        aria-label="Delete comment"
+                        onClick={() => handleDelete(comment._id)}
+                        disabled={deletingId === comment._id}
                       >
-                        {deletingId === c._id ? "Deleting…" : "Delete"}
+                        {deletingId === comment._id ? "Deleting…" : "Delete"}
                       </button>
                     )}
                 </div>
-                <p className={styles.commentText}>{c.text}</p>
+
+                <p className={styles.commentText}>{comment.text}</p>
               </div>
             </li>
           ))}

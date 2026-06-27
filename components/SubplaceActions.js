@@ -1,11 +1,12 @@
 "use client";
-// components/SubplaceActions.js
+
 import { useState } from "react";
 import styles from "./SubplaceActions.module.css";
 
 export default function SubplaceActions({
   slug,
   subId,
+  attractionId,
   initialVisited,
   initialFavourited,
   initialVisits,
@@ -14,36 +15,46 @@ export default function SubplaceActions({
 }) {
   const [visited, setVisited] = useState(initialVisited);
   const [favourited, setFavourited] = useState(initialFavourited);
+
   const [visits, setVisits] = useState(initialVisits);
   const [favourites, setFavourites] = useState(initialFavourites);
+
   const [visitPending, setVisitPending] = useState(false);
   const [favPending, setFavPending] = useState(false);
 
+  const base = attractionId
+    ? `/api/places/${slug}/subplaces/${subId}/attractions/${attractionId}`
+    : `/api/places/${slug}/subplaces/${subId}`;
+
   async function toggleVisit() {
     if (!isLoggedIn || visitPending) return;
-    setVisitPending(true);
 
-    // Optimistic
+    const previousVisited = visited;
+    const previousVisits = visits;
+
     const next = !visited;
+
     setVisited(next);
     setVisits((v) => v + (next ? 1 : -1));
+    setVisitPending(true);
 
     try {
-      const res = await fetch(`/api/places/${slug}/subplaces/${subId}/visit`, {
+      const res = await fetch(`${base}/visit`, {
         method: "POST",
       });
+
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        // Rollback
-        setVisited(!next);
-        setVisits((v) => v + (next ? -1 : 1));
+        setVisited(previousVisited);
+        setVisits(previousVisits);
       } else {
-        const data = await res.json();
         setVisited(data.visited);
         setVisits(data.totalVisits);
       }
     } catch {
-      setVisited(!next);
-      setVisits((v) => v + (next ? -1 : 1));
+      setVisited(previousVisited);
+      setVisits(previousVisits);
     } finally {
       setVisitPending(false);
     }
@@ -51,28 +62,33 @@ export default function SubplaceActions({
 
   async function toggleFavourite() {
     if (!isLoggedIn || favPending) return;
-    setFavPending(true);
+
+    const previousFavourite = favourited;
+    const previousFavourites = favourites;
 
     const next = !favourited;
+
     setFavourited(next);
     setFavourites((f) => f + (next ? 1 : -1));
+    setFavPending(true);
 
     try {
-      const res = await fetch(
-        `/api/places/${slug}/subplaces/${subId}/favourite`,
-        { method: "POST" },
-      );
+      const res = await fetch(`${base}/favourite`, {
+        method: "POST",
+      });
+
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        setFavourited(!next);
-        setFavourites((f) => f + (next ? -1 : 1));
+        setFavourited(previousFavourite);
+        setFavourites(previousFavourites);
       } else {
-        const data = await res.json();
         setFavourited(data.favourited);
         setFavourites(data.totalFavourites);
       }
     } catch {
-      setFavourited(!next);
-      setFavourites((f) => f + (next ? -1 : 1));
+      setFavourited(previousFavourite);
+      setFavourites(previousFavourites);
     } finally {
       setFavPending(false);
     }
@@ -80,31 +96,39 @@ export default function SubplaceActions({
 
   return (
     <div className={styles.actions}>
-      {/* Visited */}
       <button
-        className={`${styles.btn} ${visited ? styles.visitedActive : styles.visitedInactive}`}
+        type="button"
+        className={`${styles.btn} ${
+          visited ? styles.visitedActive : styles.visitedInactive
+        }`}
         onClick={toggleVisit}
         disabled={!isLoggedIn || visitPending}
         title={!isLoggedIn ? "Log in to mark as visited" : undefined}
       >
         <span className={styles.btnIcon}>{visited ? "✈️" : "🗺️"}</span>
+
         <span className={styles.btnLabel}>
           {visited ? "Visited" : "Mark as Visited"}
         </span>
+
         <span className={styles.btnCount}>{visits}</span>
       </button>
 
-      {/* Favourite */}
       <button
-        className={`${styles.btn} ${favourited ? styles.favActive : styles.favInactive}`}
+        type="button"
+        className={`${styles.btn} ${
+          favourited ? styles.favActive : styles.favInactive
+        }`}
         onClick={toggleFavourite}
         disabled={!isLoggedIn || favPending}
         title={!isLoggedIn ? "Log in to favourite" : undefined}
       >
         <span className={styles.btnIcon}>{favourited ? "❤️" : "🤍"}</span>
+
         <span className={styles.btnLabel}>
           {favourited ? "Favourited" : "Favourite"}
         </span>
+
         <span className={styles.btnCount}>{favourites}</span>
       </button>
 

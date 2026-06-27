@@ -1,0 +1,224 @@
+// app/places/[slug]/[subId]/[attractionId]/page.js
+import "@/models/User";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+import RatingWidget from "@/components/RatingWidget";
+import SubplaceActions from "@/components/SubplaceActions";
+import CommentsSection from "@/components/CommentsSection";
+import ImageGallery from "@/components/ImageGallery";
+import styles from "./page.module.css";
+
+export const revalidate = 0;
+
+export async function generateMetadata({ params }) {
+  await connectDB();
+  const { slug, subId, attractionId } = await params;
+  const place = await Place.findOne({ slug, status: "approved" }).lean();
+  if (!place) return { title: "Not found" };
+  const sub = (place.subplaces || []).find(
+    (s) => s._id.toString() === subId && s.status === "approved",
+  );
+  if (!sub) return { title: "Not found" };
+  const attraction = (sub.attractions || []).find(
+    (a) => a._id.toString() === attractionId && a.status === "approved",
+  );
+  if (!attraction) return { title: "Not found" };
+  return {
+    title: `${attraction.name} — ${sub.name} — ${place.name} — Truly Indian`,
+    description:
+      attraction.description ||
+      `Explore ${attraction.name} in ${sub.name}, ${place.name}.`,
+  };
+}
+
+export default async function AttractionPage({ params }) {
+  await connectDB();
+  const { slug, subId, attractionId } = await params;
+
+  const place = await Place.findOne({ slug, status: "approved" })
+    .populate("subplaces.attractions.comments.user", "name")
+    .lean();
+
+  if (!place) notFound();
+
+  const subRaw = (place.subplaces || []).find(
+    (s) => s._id.toString() === subId && s.status === "approved",
+  );
+  if (!subRaw) notFound();
+
+  const attractionRaw = (subRaw.attractions || []).find(
+    (a) => a._id.toString() === attractionId && a.status === "approved",
+  );
+  if (!attractionRaw) notFound();
+
+  const user = await getCurrentUser();
+  const isLoggedIn = !!user;
+
+  const hasVisited = isLoggedIn
+    ? attractionRaw.visits?.some((v) => String(v.user) === String(user.id))
+    : false;
+  const hasFavourited = isLoggedIn
+    ? attractionRaw.favourites?.some((f) => String(f.user) === String(user.id))
+    : false;
+
+  const attraction = {
+    _id: attractionRaw._id.toString(),
+    name: attractionRaw.name,
+    image: attractionRaw.image || null,
+    description: attractionRaw.description || null,
+    avgRating: attractionRaw.avgRating || 0,
+    totalRatings: attractionRaw.totalRatings || 0,
+    totalVisits: attractionRaw.visits?.length || 0,
+    totalFavourites: attractionRaw.favourites?.length || 0,
+    comments: (attractionRaw.comments || [])
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map((c) => ({
+        _id: c._id.toString(),
+        text: c.text,
+        createdAt: c.createdAt,
+        user: {
+          _id: c.user?._id?.toString() || c.user?.toString(),
+          name: c.user?.name || "User",
+        },
+      })),
+  };
+
+  // Prepare images array — structured for future multi-photo support
+  const images = attraction.image
+    ? [
+        {
+          url: attraction.image,
+          uploadedBy: null,
+          createdAt: null,
+        },
+      ]
+    : [];
+
+  return (
+    <div className={styles.page}>
+      {/* ── Compact Hero ── */}
+      <section className={styles.hero}>
+        <div className={styles.heroInner}>
+          <Link href={`/places/${slug}/${subId}`} className={styles.backLink}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 12H5M12 5l-7 7 7 7" />
+            </svg>
+            Back to {subRaw.name}
+          </Link>
+          <h1 className={styles.heroTitle}>{attraction.name}</h1>
+          {attraction.description && (
+            <p className={styles.heroDesc}>{attraction.description}</p>
+          )}
+        </div>
+      </section>
+
+      {/* ── Main content ── */}
+      <div className={styles.main}>
+        <div className={styles.container}>
+          {/* ── Gallery ── */}
+          <section className={styles.gallerySection}>
+            <ImageGallery
+              images={images}
+              name={attraction.name}
+              attractionId={attraction._id}
+              isLoggedIn={isLoggedIn}
+            />
+          </section>
+
+          {/* ── Stats strip ── */}
+          <div className={styles.statsStrip}>
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>⭐</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>
+                  {attraction.avgRating > 0
+                    ? attraction.avgRating.toFixed(1)
+                    : "—"}
+                </span>
+                <span className={styles.statSub}>
+                  {attraction.totalRatings} rating
+                  {attraction.totalRatings !== 1 ? "s" : ""}
+                </span>
+              </div>
+            </div>
+            <div className={styles.statDivider} />
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>❤️</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>
+                  {attraction.totalFavourites}
+                </span>
+                <span className={styles.statSub}>saved</span>
+              </div>
+            </div>
+            <div className={styles.statDivider} />
+            <div className={styles.statItem}>
+              <span className={styles.statEmoji}>✈️</span>
+              <div className={styles.statInfo}>
+                <span className={styles.statBig}>{attraction.totalVisits}</span>
+                <span className={styles.statSub}>visited</span>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Action card ── */}
+          <div className={styles.actionCard}>
+            <div className={styles.actionCardInner}>
+              <div className={styles.ratingBlock}>
+                <p className={styles.blockLabel}>Rate this place</p>
+                <RatingWidget
+                  slug={slug}
+                  subId={subRaw._id.toString()}
+                  attractionId={attraction._id}
+                  initialAvg={attraction.avgRating}
+                  initialTotal={attraction.totalRatings}
+                  isLoggedIn={isLoggedIn}
+                />
+              </div>
+              <div className={styles.actionDivider} />
+              <div className={styles.actionsBlock}>
+                <p className={styles.blockLabel}>Your lists</p>
+                <SubplaceActions
+                  slug={slug}
+                  subId={subRaw._id.toString()}
+                  attractionId={attraction._id}
+                  initialVisited={hasVisited}
+                  initialFavourited={hasFavourited}
+                  initialVisits={attraction.totalVisits}
+                  initialFavourites={attraction.totalFavourites}
+                  isLoggedIn={isLoggedIn}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* ── Comments ── */}
+          <div className={styles.commentsSection}>
+            <CommentsSection
+              slug={slug}
+              subId={subRaw._id.toString()}
+              attractionId={attraction._id}
+              initialComments={attraction.comments}
+              isLoggedIn={isLoggedIn}
+              currentUserId={user?.id || null}
+              currentUserName={user?.name || null}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

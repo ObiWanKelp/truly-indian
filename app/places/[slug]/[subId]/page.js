@@ -10,6 +10,8 @@ import RatingWidget from "@/components/RatingWidget";
 import SubplaceActions from "@/components/SubplaceActions";
 import CommentsSection from "@/components/CommentsSection";
 import ImageGallery from "@/components/ImageGallery";
+import AddAttractionForm from "@/components/AddAttractionForm";
+import AttractionCarousel from "@/components/AttractionCarousel";
 import styles from "./page.module.css";
 
 export const revalidate = 0;
@@ -35,6 +37,7 @@ export default async function SubplacePage({ params }) {
 
   const place = await Place.findOne({ slug, status: "approved" })
     .populate("subplaces.comments.user", "name")
+    .populate("subplaces.attractions.comments.user", "name")
     .lean();
 
   if (!place) notFound();
@@ -76,6 +79,19 @@ export default async function SubplacePage({ params }) {
         },
       })),
   };
+
+  // Approved attractions ("places to visit") within this subplace.
+  const attractions = (raw.attractions || [])
+    .filter((a) => a.status === "approved")
+    .sort((a, b) => b.avgRating - a.avgRating)
+    .map((a) => ({
+      _id: a._id.toString(),
+      name: a.name,
+      image: a.image || null,
+      description: a.description || null,
+      avgRating: a.avgRating || 0,
+      totalRatings: a.totalRatings || 0,
+    }));
 
   // Prepare images array — structured for future multi-photo support
   // Shape: { url: string, uploadedBy?: string, createdAt?: string }
@@ -177,6 +193,36 @@ export default async function SubplacePage({ params }) {
               </div>
             </div>
           </div>
+
+          {/* ── Places to Visit (attractions) ── */}
+          <section className={styles.attractionsSection}>
+            <h2 className={styles.attractionsTitle}>
+              Places to Visit in {sub.name}
+            </h2>
+
+            {attractions.length === 0 ? (
+              <div className="empty-state">
+                <h3>No places to visit yet</h3>
+                <p>
+                  Know an amazing spot in {sub.name}? Recommend it below and
+                  help future travellers discover it.
+                </p>
+              </div>
+            ) : (
+              <AttractionCarousel
+                attractions={attractions}
+                slug={slug}
+                subId={sub._id}
+              />
+            )}
+
+            <AddAttractionForm
+              slug={slug}
+              subId={sub._id}
+              subplaceName={sub.name}
+              isLoggedIn={isLoggedIn}
+            />
+          </section>
 
           {/* ── Comments ── */}
           <div className={styles.commentsSection}>

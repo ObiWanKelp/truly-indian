@@ -31,6 +31,45 @@ const favouriteSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// An attraction lives inside a subplace (e.g. a specific monument/spot within a city).
+const attractionSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    image: String,
+    description: String,
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    },
+
+    ratings: [ratingSchema],
+    avgRating: { type: Number, default: 0 },
+    totalRatings: { type: Number, default: 0 },
+
+    comments: [commentSchema],
+    visits: [visitSchema],
+    favourites: [favouriteSchema],
+
+    photos: [
+      {
+        url: { type: String, required: true },
+        uploadedBy: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+  },
+  { timestamps: true },
+);
+
 const subPlaceSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
@@ -51,6 +90,8 @@ const subPlaceSchema = new mongoose.Schema(
     comments: [commentSchema],
     visits: [visitSchema],
     favourites: [favouriteSchema],
+
+    attractions: [attractionSchema],
   },
   { timestamps: true },
 );
@@ -80,12 +121,22 @@ const placeSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Re-derive avgRating/totalRatings for a subplace after its ratings array changes.
+// Re-derive avgRating/totalRatings for a subplace (or attraction) after its ratings array changes.
+// Works for any document with a `ratings` array of { stars }.
 placeSchema.methods.recomputeSubplaceRating = function (subplace) {
   const total = subplace.ratings.reduce((sum, r) => sum + r.stars, 0);
   subplace.totalRatings = subplace.ratings.length;
   subplace.avgRating = subplace.totalRatings
     ? total / subplace.totalRatings
+    : 0;
+};
+
+// Alias — same logic applies to attractions, kept as a separate name for clarity at call sites.
+placeSchema.methods.recomputeAttractionRating = function (attraction) {
+  const total = attraction.ratings.reduce((sum, r) => sum + r.stars, 0);
+  attraction.totalRatings = attraction.ratings.length;
+  attraction.avgRating = attraction.totalRatings
+    ? total / attraction.totalRatings
     : 0;
 };
 

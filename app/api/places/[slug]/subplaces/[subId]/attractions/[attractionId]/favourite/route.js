@@ -1,0 +1,71 @@
+// app/api/places/[slug]/subplaces/[subId]/attractions/[attractionId]/favourite/route.js
+
+import { NextResponse } from "next/server";
+import { connectDB } from "@/lib/db";
+import Place from "@/models/Place";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+
+export async function POST(request, { params }) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return NextResponse.json(
+      { message: "You must be logged in to do that." },
+      { status: 401 },
+    );
+  }
+
+  const { slug, subId, attractionId } = await params;
+
+  await connectDB();
+
+  const place = await Place.findOne({
+    slug,
+    status: "approved",
+  });
+
+  if (!place) {
+    return NextResponse.json({ message: "Place not found." }, { status: 404 });
+  }
+
+  const subplace = place.subplaces.id(subId);
+
+  if (!subplace || subplace.status !== "approved") {
+    return NextResponse.json(
+      { message: "Subplace not found." },
+      { status: 404 },
+    );
+  }
+
+  const attraction = subplace.attractions.id(attractionId);
+
+  if (!attraction || attraction.status !== "approved") {
+    return NextResponse.json(
+      { message: "Attraction not found." },
+      { status: 404 },
+    );
+  }
+
+  const existingFavouriteIndex = attraction.favourites.findIndex(
+    (favourite) => String(favourite.user) === String(user.id),
+  );
+
+  let favourited;
+
+  if (existingFavouriteIndex >= 0) {
+    attraction.favourites.splice(existingFavouriteIndex, 1);
+    favourited = false;
+  } else {
+    attraction.favourites.push({
+      user: user.id,
+    });
+    favourited = true;
+  }
+
+  await place.save();
+
+  return NextResponse.json({
+    favourited,
+    totalFavourites: attraction.favourites.length,
+  });
+}

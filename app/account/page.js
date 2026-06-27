@@ -82,13 +82,21 @@ export default async function AccountPage() {
             <div className={styles.list}>
               {dashboard.recommendations.map((rec) => (
                 <Link
-                  key={rec.subplaceId}
-                  href={`/places/${rec.placeSlug}/${rec.subplaceId}`}
+                  key={rec.attractionId ?? rec.subplaceId}
+                  href={
+                    rec.attractionId
+                      ? `/places/${rec.placeSlug}/${rec.subplaceId}/${rec.attractionId}`
+                      : `/places/${rec.placeSlug}/${rec.subplaceId}`
+                  }
                   className={styles.listItem}
                 >
                   <div>
                     <h3>{rec.name}</h3>
-                    <p>{rec.place}</p>
+                    <p>
+                      {rec.attractionId
+                        ? `${rec.cityName} · ${rec.place}`
+                        : rec.place}
+                    </p>
                   </div>
 
                   <span
@@ -115,13 +123,21 @@ export default async function AccountPage() {
             <div className={styles.list}>
               {dashboard.savedPlaces.map((place) => (
                 <Link
-                  key={place.subplaceId}
-                  href={`/places/${place.placeSlug}/${place.subplaceId}`}
+                  key={place.attractionId ?? place.subplaceId}
+                  href={
+                    place.attractionId
+                      ? `/places/${place.placeSlug}/${place.subplaceId}/${place.attractionId}`
+                      : `/places/${place.placeSlug}/${place.subplaceId}`
+                  }
                   className={styles.listItem}
                 >
                   <div>
                     <h3>{place.name}</h3>
-                    <p>{place.place}</p>
+                    <p>
+                      {place.attractionId
+                        ? `${place.cityName} · ${place.place}`
+                        : place.place}
+                    </p>
                   </div>
                   <span className={styles.statusBadge}>
                     ⭐ {place.avgRating?.toFixed(1) ?? "—"}
@@ -139,13 +155,21 @@ export default async function AccountPage() {
             <div className={styles.list}>
               {dashboard.visitedPlaces.map((place) => (
                 <Link
-                  key={place.subplaceId}
-                  href={`/places/${place.placeSlug}/${place.subplaceId}`}
+                  key={place.attractionId ?? place.subplaceId}
+                  href={
+                    place.attractionId
+                      ? `/places/${place.placeSlug}/${place.subplaceId}/${place.attractionId}`
+                      : `/places/${place.placeSlug}/${place.subplaceId}`
+                  }
                   className={styles.listItem}
                 >
                   <div>
                     <h3>{place.name}</h3>
-                    <p>{place.place}</p>
+                    <p>
+                      {place.attractionId
+                        ? `${place.cityName} · ${place.place}`
+                        : place.place}
+                    </p>
                   </div>
                   <span className={`${styles.statusBadge} ${styles.approved}`}>
                     Visited
@@ -163,13 +187,21 @@ export default async function AccountPage() {
             <div className={styles.list}>
               {dashboard.ratings.map((rating) => (
                 <Link
-                  key={rating.subplaceId}
-                  href={`/places/${rating.placeSlug}/${rating.subplaceId}`}
+                  key={rating.attractionId ?? rating.subplaceId}
+                  href={
+                    rating.attractionId
+                      ? `/places/${rating.placeSlug}/${rating.subplaceId}/${rating.attractionId}`
+                      : `/places/${rating.placeSlug}/${rating.subplaceId}`
+                  }
                   className={styles.listItem}
                 >
                   <div>
                     <h3>{rating.name}</h3>
-                    <p>{rating.place}</p>
+                    <p>
+                      {rating.attractionId
+                        ? `${rating.cityName} · ${rating.place}`
+                        : rating.place}
+                    </p>
                   </div>
                   <span className={styles.statusBadge}>
                     {"⭐".repeat(rating.stars)}
@@ -187,13 +219,21 @@ export default async function AccountPage() {
             <div className={styles.list}>
               {dashboard.comments.map((comment, index) => (
                 <Link
-                  key={`${comment.subplaceId}-${index}`}
-                  href={`/places/${comment.placeSlug}/${comment.subplaceId}`}
+                  key={`${comment.attractionId ?? comment.subplaceId}-${index}`}
+                  href={
+                    comment.attractionId
+                      ? `/places/${comment.placeSlug}/${comment.subplaceId}/${comment.attractionId}`
+                      : `/places/${comment.placeSlug}/${comment.subplaceId}`
+                  }
                   className={styles.listItem}
                 >
                   <div>
                     <h3>{comment.name}</h3>
-                    <p>{comment.place}</p>
+                    <p>
+                      {comment.attractionId
+                        ? `${comment.cityName} · ${comment.place}`
+                        : comment.place}
+                    </p>
                     <p>“{comment.text}”</p>
                   </div>
                 </Link>

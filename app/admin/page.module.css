@@ -8,7 +8,9 @@
   margin-bottom: 2.5rem;
 }
 
-.header h1 { margin-bottom: 0.3rem; }
+.header h1 {
+  margin-bottom: 0.3rem;
+}
 
 .meta {
   display: flex;
@@ -19,9 +21,9 @@
 
 .badge {
   display: inline-block;
-  background: #FFF3E0;
+  background: #fff3e0;
   color: var(--terracotta);
-  border: 1px solid #FFCC80;
+  border: 1px solid #ffcc80;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -34,6 +36,27 @@
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
+/* ---------- New ---------- */
+
+.stateGroup {
+  margin-bottom: 3rem;
+}
+
+.stateGroup:last-child {
+  margin-bottom: 0;
+}
+
+.stateGroupTitle {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--indigo);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid var(--sand);
+}
+
+/* ------------------------- */
 
 .card {
   background: var(--white);
@@ -53,7 +76,9 @@
   overflow: hidden;
 }
 
-.image { object-fit: cover; }
+.image {
+  object-fit: cover;
+}
 
 .placeholder {
   width: 100%;
@@ -81,15 +106,16 @@
 }
 
 .slug {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  font-family: monospace;
+  font-weight: 500;
 }
 
 .desc {
   font-size: 0.85rem;
   color: var(--text-muted);
   line-height: 1.55;
+
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
