@@ -22,10 +22,6 @@ export async function middleware(req) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  if (pathname.startsWith("/submit") && !user) {
-    return NextResponse.redirect(new URL("/login", req.url));
-  }
-
   if (pathname.startsWith("/admin")) {
     if (!user) {
       return NextResponse.redirect(new URL("/login", req.url));
@@ -40,5 +36,5 @@ export async function middleware(req) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/submit/:path*", "/admin/:path*"],
+  matcher: ["/account/:path*", "/admin/:path*"],
 };

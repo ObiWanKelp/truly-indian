@@ -152,10 +152,7 @@ export default function PlaceSearch({ places }) {
 
           {results.length === 0 ? (
             <div className="empty-state">
-              <p>
-                No places match your search. Try a different keyword or{" "}
-                <Link href="/submit">submit one</Link>.
-              </p>
+              <p>No places match your search. Try a different keyword.</p>
             </div>
           ) : (
             <div className="grid-cards">

@@ -40,7 +40,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 - `app/places/[slug]/page.js` — place detail + subplaces + rating UI
 - `app/login/page.js`, `app/register/page.js`
 - `app/account/page.js`, `app/admin/page.js`
-- `app/submit/page.js` — new place submission form
+
 - Remaining admin routes: reject, subplace approve/reject/delete (same pattern as `approve/route.js` — copy the `requireAdmin()` check)
 - Image uploads — don't write to local disk on Vercel (read-only, ephemeral filesystem). Use Cloudinary or Vercel Blob.
 
