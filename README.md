@@ -1,50 +1,44 @@
-# TrulyIndian — Next.js scaffold
+# TrulyIndian
 
-## What's here
+TrulyIndian is a travel discovery platform built to help people explore places across India. Users can discover destinations, browse places by state, read reviews, share ratings, and save places they would like to visit.
 
-This is the backend foundation only — auth, DB connection, and the
-core API routes (places + ratings + admin approve), rewritten as
-Next.js App Router Route Handlers. No pages/UI yet — that's next.
+The project combines a responsive frontend with a backend that handles authentication, data management, and user interactions.
 
-## Setup
+## Features
 
-```bash
-npx create-next-app@latest truly-indian --js --eslint --app --no-tailwind --no-src-dir
-# then copy these files into the generated project, overwriting where they overlap
-cd truly-indian
-npm install
-cp .env.example .env.local   # fill in real values
-npm run dev
+- **Explore destinations** – Discover places across different states of India.
+- **Search and browse** – Find destinations and explore their details.
+- **Ratings and reviews** – Share experiences and see feedback from other users.
+- **User accounts** – Register, log in, and manage user profiles.
+- **Google authentication** – Sign in using Google.
+- **Saved places** – Keep track of destinations you are interested in.
+- **Admin management** – Review and manage submitted places through admin functionality.
+- **Image management** – Store and serve destination images using Cloudinary.
+- **Responsive interface** – Browse the platform across desktop and mobile devices.
+
+## Tech Stack
+
+| Area | Technologies |
+|---|---|
+| Frontend | Next.js, React, JavaScript, CSS Modules |
+| Backend | Next.js API Routes |
+| Database | MongoDB, Mongoose |
+| Authentication | Google OAuth, JWT, bcrypt |
+| Image Storage | Cloudinary |
+| Deployment | Vercel |
+
+## Project Structure
+
+```text
+truly-indian/
+├── app/            # Application pages and API routes
+├── components/     # Reusable UI components
+├── lib/            # Authentication and database utilities
+├── models/         # MongoDB data models
+├── public/         # Static assets
+└── scripts/        # Utility and migration scripts
 ```
 
-`JWT_SECRET` — generate one with:
+## About
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-## What changed vs. your old Express app
-
-| Issue              | Old behavior                                                                        | New behavior                                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Passwords          | stored in plaintext                                                                 | bcrypt-hashed, `password` field has `select:false` so it's never accidentally returned              |
-| Sessions           | none — frontend just trusted `localStorage`                                         | signed httpOnly JWT cookie (`ti_session`), set/verified server-side                                 |
-| Admin routes       | `/approve/:id` etc. had **no server-side check** — anyone could call them directly  | every admin route calls `requireAdmin()`, which reads and verifies the cookie before doing anything |
-| DB connection      | `process.exit(1)` on failure (fine for a long-running server, fatal for serverless) | cached connection on `global`, reused across warm Vercel invocations, no `process.exit`             |
-| Ratings            | embedded `userEmail` string per rating                                              | embedded `user: ObjectId` ref — email can change, this can't get out of sync                        |
-| `mongoose` version | `^9.4.1` in package.json (doesn't exist)                                            | `^8.9.5`, the real current major                                                                    |
-
-## Still to build (UI layer)
-
-- `app/page.js` — home / browse places
-- `app/places/[slug]/page.js` — place detail + subplaces + rating UI
-- `app/login/page.js`, `app/register/page.js`
-- `app/account/page.js`, `app/admin/page.js`
-
-- Remaining admin routes: reject, subplace approve/reject/delete (same pattern as `approve/route.js` — copy the `requireAdmin()` check)
-- Image uploads — don't write to local disk on Vercel (read-only, ephemeral filesystem). Use Cloudinary or Vercel Blob.
-
-## Vercel deployment notes
-
-- Set `MONGO_URI` and `JWT_SECRET` in Vercel's Environment Variables (Project Settings → Environment Variables), not just `.env.local`.
-- Atlas: allow access from `0.0.0.0/0` in Network Access, since Vercel's serverless IPs aren't static (or use Atlas's Vercel integration for scoped access).
+TrulyIndian was built as a full-stack project to bring destination discovery and travel experiences together in one place. It focuses on making it easier to explore India's diverse destinations while providing the functionality needed for users to contribute and manage travel-related content.
