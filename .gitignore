@@ -43,3 +43,6 @@ next-env.d.ts
 
 cookies.txt
 dev.log
+# Agent and editor files
+AGENTS.md
+CLAUDE.md
